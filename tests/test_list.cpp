@@ -2,14 +2,14 @@
 #include "list.h"
 
 TEST(ListTest, DefaultConstructor) {
-    list<int> lst;
+    List<int> lst;
     EXPECT_TRUE(lst.is_empty());
     EXPECT_EQ(lst.size(), 0);
-    EXPECT_EQ(lst.begin(), nullptr);
+
 }
 
 TEST(ListTest, PushFrontAndFront) {
-    list<int> lst;
+    List<int> lst;
 
     lst.push_front(10);
     EXPECT_FALSE(lst.is_empty());
@@ -22,7 +22,7 @@ TEST(ListTest, PushFrontAndFront) {
 }
 
 TEST(ListTest, PushBackAndBack) {
-    list<int> lst;
+    List<int> lst;
 
     lst.push_back(5);
     EXPECT_FALSE(lst.is_empty());
@@ -35,7 +35,7 @@ TEST(ListTest, PushBackAndBack) {
 }
 
 TEST(ListTest, PopFront) {
-    list<int> lst;
+    List<int> lst;
     lst.push_back(1);
     lst.push_back(2);
     lst.push_back(3);
@@ -53,7 +53,7 @@ TEST(ListTest, PopFront) {
 }
 
 TEST(ListTest, PopBack) {
-    list<int> lst;
+    List<int> lst;
     lst.push_back(1);
     lst.push_back(2);
     lst.push_back(3);
@@ -71,7 +71,7 @@ TEST(ListTest, PopBack) {
 }
 
 TEST(ListTest, InsertByPosition) {
-    list<int> lst;
+    List<int> lst;
 
     // Вставка в пустой список
     lst.insert(0, 100);
@@ -91,7 +91,7 @@ TEST(ListTest, InsertByPosition) {
 }
 
 TEST(ListTest, EraseByPosition) {
-    list<int> lst;
+    List<int> lst;
     lst.push_back(1);
     lst.push_back(2);
     lst.push_back(3);
@@ -111,12 +111,12 @@ TEST(ListTest, EraseByPosition) {
 }
 
 TEST(ListTest, CopyConstructor) {
-    list<int> original;
+    List<int> original;
     original.push_back(1);
     original.push_back(2);
     original.push_back(3);
 
-    list<int> copy(original);
+    List<int> copy(original);
 
     EXPECT_EQ(original.size(), copy.size());
     EXPECT_EQ(original.front(), copy.front());
@@ -124,12 +124,12 @@ TEST(ListTest, CopyConstructor) {
 }
 
 TEST(ListTest, AssignmentOperator) {
-    list<int> original;
+    List<int> original;
     original.push_back(10);
     original.push_back(20);
     original.push_back(30);
 
-    list<int> copy;
+    List<int> copy;
     copy = original;
 
     EXPECT_EQ(original.size(), copy.size());
@@ -138,7 +138,7 @@ TEST(ListTest, AssignmentOperator) {
 }
 
 TEST(ListTest, MixedOperations) {
-    list<int> lst;
+    List<int> lst;
 
     // Смешанные операции
     lst.push_front(1);
@@ -158,26 +158,33 @@ TEST(ListTest, MixedOperations) {
     EXPECT_EQ(lst.back(), 2);
 }
 
-
-TEST(ListTest, can_read) {
-    list<int>mlist;
-    for (int i = 0; i < 10; i++) { 
-        mlist.push_back(i+1); 
+TEST(ListTest, can_write) {
+    List<int> mlist;
+    for (int i = 0; i < 10; i++) {
+        mlist.push_back(i + 1);
     }
 
     int expected_val = 1;
-    for (list<int>::Iterator it = mlist.begin(); it != mlist.end(); it++) {
+    for (List<int>::Iterator it = mlist.begin(); it != mlist.end(); it++) {
+        *it = expected_val;
+        expected_val++;
+    }
+
+    expected_val = 1;
+    for (List<int>::Iterator it = mlist.begin(); it != mlist.end(); it++) {
         EXPECT_EQ(*it, expected_val);
         expected_val++;
     }
 
 }
 
-TEST(ListTest, can_write) {
-
-    list<int>mlist;
+TEST(ListTest, can_read) {
+    List<int> mlist;
+    for (int i = 0; i < 10; i++) {
+        mlist.push_back(i + 1);
+    }
     int expected_val = 1;
-    for (list<int>::Iterator it = mlist.begin(); it != mlist.end(); it++) {
+    for (List<int>::Iterator it = mlist.begin(); it != mlist.end(); it++) {
         EXPECT_EQ(*it, expected_val);
         expected_val++;
     }
@@ -185,10 +192,112 @@ TEST(ListTest, can_write) {
 }
 
 TEST(ListTest, is_empty) {
-    list<int>mlist;
+    List<int> mlist;
 
-    for (list<int>::Iterator it = mlist.begin(); it != mlist.end(); it++) {
+    for (List<int>::Iterator it = mlist.begin(); it != mlist.end(); it++) {
         *it = 0;
     }
+}
 
+TEST(DoublyLinkedListIterator, EmptyListIteration) {
+    List<int> empty_list;
+
+    auto it_begin = empty_list.begin();
+    auto it_end = empty_list.end();
+
+    EXPECT_EQ(it_begin, it_end);
+
+    int count = 0;
+    for (auto it = empty_list.begin(); it != empty_list.end(); ++it) {
+        ++count;
+    }
+    EXPECT_EQ(count, 0);
+}
+
+TEST(DoublyLinkedListIterator, WriteOperation) {
+    List<int> my_list;
+    my_list.push_back(1);
+    my_list.push_back(2);
+    my_list.push_back(3);
+
+    auto it = my_list.begin();
+    *it = 10;
+    ++it;
+    *it = 20;
+    ++it;
+    *it = 30;
+
+    it = my_list.begin();
+    EXPECT_EQ(*it, 10);
+    ++it;
+    EXPECT_EQ(*it, 20);
+    ++it;
+    EXPECT_EQ(*it, 30);
+}
+
+TEST(DoublyLinkedListIterator, ReadOperation) {
+    List<int> my_list;
+    my_list.push_back(5);
+    my_list.push_back(10);
+    my_list.push_back(15);
+
+
+    auto it = my_list.begin();
+    EXPECT_EQ(*it, 5);
+    ++it;
+    EXPECT_EQ(*it, 10);
+    ++it;
+    EXPECT_EQ(*it, 15);
+    ++it;
+    EXPECT_EQ(it, my_list.end());
+
+}
+
+TEST(TVectorIterator, EmptyVectorIteration) {
+    TVector<int> empty_vector;
+
+    auto it_begin = empty_vector.begin();
+    auto it_end = empty_vector.end();
+
+    EXPECT_EQ(it_begin, it_end);
+
+    int count = 0;
+    for (auto it = empty_vector.begin(); it != empty_vector.end(); ++it) {
+        ++count;
+    }
+    EXPECT_EQ(count, 0);
+}
+
+TEST(TVectorIterator, WriteOperation) {
+    TVector<int> vec;
+    vec.push_back(1);
+    vec.push_back(2);
+    vec.push_back(3);
+
+    auto it = vec.begin();
+    *it = 100;
+    ++it;
+    *it = 200;
+    ++it;
+    *it = 300;
+
+    EXPECT_EQ(vec[0], 100);
+    EXPECT_EQ(vec[1], 200);
+    EXPECT_EQ(vec[2], 300);
+}
+
+TEST(TVectorIterator, ReadOperation) {
+    TVector<int> vec;
+    vec.push_back(50);
+    vec.push_back(60);
+    vec.push_back(70);
+
+    auto it = vec.begin();
+    EXPECT_EQ(*it, 50);
+    ++it;
+    EXPECT_EQ(*it, 60);
+    ++it;
+    EXPECT_EQ(*it, 70);
+    ++it;
+    EXPECT_EQ(it, vec.end());
 }
