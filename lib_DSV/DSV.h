@@ -47,10 +47,12 @@ void DSV::united(int x1, int x2) {
 }
 
 // Деструктор
-DSV::~DSV() { delete[] _parent; }
+DSV::~DSV() { delete[] _parent; delete[] _rank; }
 
 // Поиск
 int DSV::find(int x) { 
-	if (_parent[x] == x) return x;
-	else return find(_parent[x]);
+	if (_parent[x] != x) {
+		_parent[x] = find(_parent[x]);
+	}
+	return _parent[x];
 }
